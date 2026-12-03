@@ -51,6 +51,13 @@ scripts/build.js     gradnja paketa v dist/
 - Frontend: vanilla JS, `fetch` s `credentials: "include"`, DOM gradi z `createElement` in `textContent` (brez `innerHTML` z uporabniškimi podatki).
 - Teste piši v isti slogu kot obstoječe (poimenovanje `*.test.js`, opisi v slovenščini).
 
+## Skilli
+
+V `.claude/skills/` so navodila za ponavljajoča se opravila. Uporabi ustreznega, kadar naloga ustreza opisu:
+
+- `dodaj-api-koncno-tocko`: nova ali razširjena API pot (route, controller, testi) v backendu.
+- `pisi-teste`: pisanje Jest testov (backend Supertest z mock, frontend jsdom).
+
 ## Preden oddaš spremembo
 
 1. Zaženi `npm run lint` v korenu. Napak ne sme biti, novih opozoril ne dodajaj.

@@ -58,6 +58,16 @@ V `.claude/skills/` so navodila za ponavljajoča se opravila. Uporabi ustreznega
 - `dodaj-api-koncno-tocko`: nova ali razširjena API pot (route, controller, testi) v backendu.
 - `pisi-teste`: pisanje Jest testov (backend Supertest z mock, frontend jsdom).
 
+## Varnostne omejitve in hook
+
+Nastavitve so v `.claude/settings.json` in veljejo za vse člane projekta:
+
+- **Prepovedano (deny)**: branje in urejanje `.env` in `.env.*` (v korenu in v `backend/`), `rm -rf`, `git push --force` / `-f`.
+- **Vprašaj (ask)**: urejanje `.github/workflows/**` (agent mora počakati na potrditev).
+- **Hook (PostToolUse po Edit/Write)**: `.claude/hooks/lint-datoteke.sh` požene ESLint na spremenjeni `.js` datoteki. Če najde napake, jih izpiše agentu, da jih takoj popravi.
+
+Če te omejitve ovirajo nalogo, jih ne obidi z drugim ukazom, ampak vprašaj uporabnika.
+
 ## Preden oddaš spremembo
 
 1. Zaženi `npm run lint` v korenu. Napak ne sme biti, novih opozoril ne dodajaj.

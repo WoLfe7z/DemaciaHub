@@ -68,6 +68,13 @@ Nastavitve so v `.claude/settings.json` in veljejo za vse člane projekta:
 
 Če te omejitve ovirajo nalogo, jih ne obidi z drugim ukazom, ampak vprašaj uporabnika.
 
+## MCP strežnik
+
+V `.mcp.json` je nastavljen strežnik **playwright** (`@playwright/mcp`, brskalnik brez prikaza). Uporabi ga, ko moraš preveriti, da spremenjena stran v brskalniku res deluje: odpri `http://localhost:3000`, preglej strani, vnesi besedilo v polja in preveri rezultat.
+
+- Pred uporabo preveri ali aplikacija teče na `http://localhost:3000`, če ne jo zaženi z `npm run dev` v `backend/` (potrebuje MongoDB).
+- V `.mcp.json` ne zapisuj žetonov ali gesel; če jih strežnik kdaj potrebuje, jih beri iz spremenljivk okolja (`${IME}`).
+
 ## Preden oddaš spremembo
 
 1. Zaženi `npm run lint` v korenu. Napak ne sme biti, novih opozoril ne dodajaj.

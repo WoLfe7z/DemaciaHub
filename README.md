@@ -93,3 +93,45 @@ Aplikacijo odprite na naslovu:
 **http://localhost:3000**
 
 Frontend in backend se izvajata na istem strežniku.
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo z agentom [Claude Code](https://claude.com/claude-code). Agent bere navodila iz repozitorija, uporablja skille in orodja ter spoštuje varnostne omejitve.
+
+### Zagon
+
+```bash
+cd DemaciaHub
+claude
+```
+
+Ob prvem zagonu Claude Code vpraša za zaupanje mapi in za odobritev projektnega strežnika MCP (izberite "Use this MCP server"). Stanje strežnika preverite z `/mcp`. Za strežnik Playwright je enkrat potrebna namestitev brskalnika:
+
+```bash
+npx playwright install chromium
+```
+
+Za preverjanje v brskalniku mora teči MongoDB in aplikacija (`npm run dev` v `backend/`).
+
+### Pregled agentnih datotek
+
+| Datoteka | Namen |
+| -------- | ----- |
+| [`AGENTS.md`](./AGENTS.md) | Navodila za agente: ukazi, struktura, konvencije, preverjanje pred oddajo, zaščitene datoteke. |
+| [`CLAUDE.md`](./CLAUDE.md) | Samo `@AGENTS.md`, da Claude Code prebere ista navodila. |
+| [`.claude/skills/`](./.claude/skills/) | Skilli `dodaj-api-koncno-tocko` (nova ali spremenjena API pot) in `pisi-teste` (Jest testi). |
+| [`.claude/settings.json`](./.claude/settings.json) | Prepovedano branje in urejanje `.env`, `rm -rf` in `git push --force`; urejanje `.github/workflows/` zahteva potrditev; hook po urejanju požene ESLint. |
+| [`.claude/hooks/lint-datoteke.sh`](./.claude/hooks/lint-datoteke.sh) | Skripta hooka: ESLint na spremenjeni `.js` datoteki, napake gredo nazaj agentu. |
+| [`.mcp.json`](./.mcp.json) | Strežnik MCP `playwright` za preverjanje strani v brskalniku. Brez skrivnosti. |
+| [`docs/specs/`](./docs/specs/) | Specifikacije (`spec.md`, `plan.md`, `tasks.md`) za funkcionalnosti, razvite z agentom. |
+
+### Potek razvoja funkcionalnosti
+
+Nova funkcionalnost se razvija po korakih, vsak korak je ločen commit:
+
+1. `spec.md`: zahteve, odločitve in izven obsega, izhajajo iz uporabniške zgodbe v `docs/05-uporabniske-zgodbe.md`.
+2. `plan.md` in `tasks.md`: agent pripravi načrt in oštevilčene naloge, razvijalec ju pregleda.
+3. Implementacija in testi po nalogah, backend in frontend posebej.
+4. Preverjanje: lint, testi in ročno preverjanje v brskalniku.
+
+Prva funkcionalnost, razvita na ta način, je iskanje turnirjev po imenu (US-13): [`docs/specs/001-iskanje-turnirjev/`](./docs/specs/001-iskanje-turnirjev/).

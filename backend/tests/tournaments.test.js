@@ -62,6 +62,85 @@ describe("GET /api/tournaments", () => {
         expect(odgovor.status).toBe(200);
         expect(odgovor.body).toHaveLength(2);
     });
+
+    test("iskanje filtrira po imenu, ne glede na velike crke, in uredi po startDate (F1)", async () => {
+        const sort = jest.fn().mockResolvedValue([{name: "Pomladni turnir"}]);
+        Tournament.find.mockReturnValue({sort});
+
+        const odgovor = await request(url).get("/api/tournaments?search=pomlad");
+
+        expect(odgovor.status).toBe(200);
+        expect(odgovor.body).toEqual([{name: "Pomladni turnir"}]);
+        expect(Tournament.find).toHaveBeenCalledWith({
+            name: {$regex: "pomlad", $options: "i"},
+        });
+        expect(sort).toHaveBeenCalledWith({startDate: 1});
+    });
+
+    test("iskalni izraz se obreze (F3)", async () => {
+        Tournament.find.mockReturnValue({sort: jest.fn().mockResolvedValue([])});
+
+        await request(url).get("/api/tournaments?search=%20%20pomlad%20%20");
+
+        expect(Tournament.find).toHaveBeenCalledWith({
+            name: {$regex: "pomlad", $options: "i"},
+        });
+    });
+
+    test("posebni znaki se ubezijo (F4)", async () => {
+        Tournament.find.mockReturnValue({sort: jest.fn().mockResolvedValue([])});
+
+        const odgovor = await request(url).get("/api/tournaments?search=a.(b");
+
+        expect(odgovor.status).toBe(200);
+        expect(Tournament.find).toHaveBeenCalledWith({
+            name: {$regex: "a\\.\\(b", $options: "i"},
+        });
+    });
+
+    test("brez izraza vrne vse turnirje (F2)", async () => {
+        Tournament.find.mockReturnValue({sort: jest.fn().mockResolvedValue([])});
+
+        await request(url).get("/api/tournaments");
+
+        expect(Tournament.find).toHaveBeenCalledWith({});
+    });
+
+    test("izraz iz samih presledkov vrne vse turnirje (F2)", async () => {
+        Tournament.find.mockReturnValue({sort: jest.fn().mockResolvedValue([])});
+
+        await request(url).get("/api/tournaments?search=%20%20");
+
+        expect(Tournament.find).toHaveBeenCalledWith({});
+    });
+
+    test("search, ki ni niz, vrne 400 (F5)", async () => {
+        const odgovor = await request(url).get("/api/tournaments?search=a&search=b");
+
+        expect(odgovor.status).toBe(400);
+        expect(odgovor.body.sporocilo).toBeDefined();
+        expect(Tournament.find).not.toHaveBeenCalled();
+    });
+
+    test("deluje brez prijave in brez zadetkov vrne prazen seznam (F6)", async () => {
+        Tournament.find.mockReturnValue({sort: jest.fn().mockResolvedValue([])});
+
+        const odgovor = await request(url).get("/api/tournaments?search=neobstojec");
+
+        expect(odgovor.status).toBe(200);
+        expect(odgovor.body).toEqual([]);
+    });
+
+    test("napaka baze vrne 500 (F7)", async () => {
+        Tournament.find.mockReturnValue({
+            sort: jest.fn().mockRejectedValue(new Error("db")),
+        });
+
+        const odgovor = await request(url).get("/api/tournaments?search=pomlad");
+
+        expect(odgovor.status).toBe(500);
+        expect(odgovor.body).toEqual({sporocilo: "Napaka pri pridobivanju turnirjev."});
+    });
 });
 
 describe("POST /api/tournaments (validacije)", () => {

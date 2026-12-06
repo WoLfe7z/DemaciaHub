@@ -53,9 +53,9 @@ scripts/build.js     gradnja paketa v dist/
 
 ## Skilli
 
-V `.claude/skills/` so navodila za ponavljajoča se opravila. Uporabi ustreznega, kadar naloga ustreza opisu:
+V `.claude/skills/` so navodila za ponavljajoča se opravila. Preden začneš delo, ki ustreza opisu skilla, ga naloži in sledi njegovim korakom. Pisanje po zgledu obstoječe kode skillu ne zadošča. V sporočilu ob koncu navedi, katere skille si uporabil.
 
-- `dodaj-api-koncno-tocko`: nova ali razširjena API pot (route, controller, testi) v backendu.
+- `dodaj-api-koncno-tocko`: nova ali razširjena API pot (route, controller, testi) v backendu. Velja tudi za spremembo obstoječe poti.
 - `pisi-teste`: pisanje Jest testov (backend Supertest z mock, frontend jsdom).
 
 ## Varnostne omejitve in hook

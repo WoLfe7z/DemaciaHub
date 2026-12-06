@@ -36,10 +36,10 @@
                         </svg>
 
                         <input
+                            id="tournament-search"
                             type="search"
                             placeholder="Search tournaments..."
                             aria-label="Search tournaments"
-                            disabled
                         />
                     </div>
 
@@ -74,13 +74,15 @@
                 </a>
             </div>
 
-            <section class="content-card">
+            <p id="no-results" class="hidden">No tournaments found.</p>
+
+            <section id="ongoing-section" class="content-card">
                 <h2>Ongoing Tournaments</h2>
 
                 <div id="ongoing-tournaments" class="tournaments-grid"></div>
             </section>
 
-            <section class="content-card">
+            <section id="upcoming-section" class="content-card">
                 <h2>Upcoming Tournaments</h2>
 
                 <div id="upcoming-tournaments" class="tournaments-grid"></div>

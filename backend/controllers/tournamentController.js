@@ -53,9 +53,26 @@ async function ustvariTurnir(req, res) {
     }
 }
 
+function ubeziRegex(besedilo) {
+    return besedilo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function pridobiTurnirje(req, res) {
     try {
-        const turnirji = await Tournament.find().sort({startDate: 1});
+        const {search} = req.query;
+
+        if (search !== undefined && typeof search !== "string") {
+            return res.status(400).json({
+                sporocilo: "Iskalni izraz mora biti besedilo.",
+            });
+        }
+
+        const izraz = (search ?? "").trim();
+        const filter = izraz
+            ? {name: {$regex: ubeziRegex(izraz), $options: "i"}}
+            : {};
+
+        const turnirji = await Tournament.find(filter).sort({startDate: 1});
 
         return res.json(turnirji);
     } catch (error) {

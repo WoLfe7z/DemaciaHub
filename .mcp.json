@@ -3,6 +3,15 @@
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86", "--headless", "--browser", "chromium"]
+    },
+    "demaciahub": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "DEMACIAHUB_URL": "${DEMACIAHUB_URL:-http://localhost:3000}",
+        "DEMACIAHUB_USERNAME": "${DEMACIAHUB_USERNAME}",
+        "DEMACIAHUB_PASSWORD": "${DEMACIAHUB_PASSWORD}"
+      }
     }
   }
 }

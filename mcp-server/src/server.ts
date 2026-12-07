@@ -2,6 +2,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DemaciaHubApi } from "./apiClient.js";
 import type { Nastavitve } from "./config.js";
+import { registrirajGetPlayer } from "./tools/getPlayer.js";
+import { registrirajGetTeam } from "./tools/getTeam.js";
+import { registrirajSearchTournaments } from "./tools/searchTournaments.js";
 
 export const IME_STREZNIKA = "demaciahub";
 export const VERZIJA = "1.0.0";
@@ -19,9 +22,10 @@ export function ustvariStreznik({ nastavitve, fetch }: MoznostiStreznika): McpSe
         fetch,
     });
 
-    // Orodja in viri se registrirajo tukaj v naslednjih nalogah (11, 13, 15, 19)
-    // in uporabljajo `api` ter `nastavitve`.
-    void api;
+    // Orodja za branje (naloge 11 in 13). Pisalno orodje in viri sledijo v nalogah 15 in 19.
+    registrirajSearchTournaments(server, api);
+    registrirajGetTeam(server, api);
+    registrirajGetPlayer(server, api);
 
     return server;
 }

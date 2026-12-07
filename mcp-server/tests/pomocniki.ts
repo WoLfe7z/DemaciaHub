@@ -47,3 +47,24 @@ export function besediloRezultata(rezultat: RezultatOrodja): string {
 export function jsonRezultata(rezultat: RezultatOrodja): unknown {
     return JSON.parse(besediloRezultata(rezultat));
 }
+
+export interface ZabelezenZahtevek {
+    url: string;
+    method: string;
+    headers: Headers;
+    telo: unknown;
+}
+
+// Klici lažnega fetch v berljivi obliki (URL, metoda, glave in razčlenjeno telo JSON).
+export function zahtevki(fetchMock: { mock: { calls: unknown[][] } }): ZabelezenZahtevek[] {
+    return fetchMock.mock.calls.map(([url, init]) => {
+        const moznosti = (init ?? {}) as RequestInit;
+        const surovo = typeof moznosti.body === "string" ? moznosti.body : null;
+        return {
+            url: String(url),
+            method: moznosti.method ?? "GET",
+            headers: new Headers(moznosti.headers),
+            telo: surovo === null ? null : JSON.parse(surovo),
+        };
+    });
+}

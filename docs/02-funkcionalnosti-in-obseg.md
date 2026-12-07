@@ -23,7 +23,7 @@
 | 11 | Chat room z adminom, ki je bil dodeljen k tekmi | NE |
 | 12 | Pregled zgodovine odigranih tekem posameznega igralca | NE |
 | 13 | Iskanje turnirjev po imenu | DA |
-| 14 | Pregled profilov ekip in njihovih članov | NE |
+| 14 | Pregled profilov ekip in njihovih članov | DA |
 | 15 | Arhiv zaključenih turnirjev | NE |
 | 16 | Live update kaj se dogaja v igri (integracija z RIOT api) | NE |
 

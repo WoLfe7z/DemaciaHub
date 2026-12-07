@@ -25,8 +25,9 @@ async function pocakaj() {
     }
 }
 
-function odgovor(ok, telo) {
-    return Promise.resolve({ok, json: () => Promise.resolve(telo)});
+// status je neobvezen; privzeto 200 za uspeh in 500 za napako.
+function odgovor(ok, telo, status = ok ? 200 : 500) {
+    return Promise.resolve({ok, status, json: () => Promise.resolve(telo)});
 }
 
 module.exports = {naloziStran, pocakaj, odgovor};

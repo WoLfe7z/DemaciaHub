@@ -67,7 +67,9 @@ Napake (neveljaven vhod, `4xx`/`5xx` z `sporocilo` iz backenda, nedosegljiv back
 
 ### Odobritev `create_tournament`
 
-Odobritev pisalnega orodja ostane pri Claude Code: pred klicem `create_tournament` vpraša uporabnika za dovoljenje (razen če ga uporabnik sam trajno odobri v svojih lokalnih nastavitvah). V `.claude/settings.json` zato **ni** pravila `allow` za `mcp__demaciahub__create_tournament` ali `mcp__demaciahub__*` in ga ne dodajaj. Agent naj orodje uporabi samo, ko uporabnik izrecno zahteva ustvarjanje turnirja.
+Odobritev pisalnega orodja ostane pri Claude Code. V privzetem načinu (`claude --permission-mode default`) Claude Code pred klicem `create_tournament` pokaže vse argumente in vpraša "Do you want to proceed" (1. Yes, 2. No); če izbereš No, se nič ne ustvari. V samodejnem načinu (auto mode) o tem odloča razvrščevalec in vprašanja ni nujno.
+
+V `.claude/settings.json` ni pravila `allow` za `mcp__demaciahub__create_tournament` ali `mcp__demaciahub__*` in takega pravila ne dodajaj, ker bi odpravilo potrditev. Agent naj orodje uporabi samo, ko uporabnik izrecno zahteva ustvarjanje turnirja.
 
 ## Viri
 
@@ -80,4 +82,40 @@ Oba vira sta `text/markdown`. Vsebina je vgrajena v kodo (`src/resources/`) in s
 
 ## Primer uporabe z agentom
 
-_Izpolni se v nalogi 26 (`docs/specs/003-mcp-streznik/tasks.md`) po preizkusu s Claude Code in delujočim backendom._
+Preizkus s Claude Code (model Claude Opus 5.5) v korenu projekta, z delujočim backendom na
+`http://localhost:3000` in računom agenta `mcp-agent` (poverilnice iz okolja lupine). Strežnik `demaciahub`
+je bil povezan prek `.mcp.json`.
+
+Naloga agentu (zahteva dva klica orodij, pisanje in nato branje):
+
+```
+Ustvari turnir z imenom "MCP Demo Cup", opisom "Demo turnir, ustvarjen prek MCP", pravili "Pravila demo turnirja",
+največ 4 ekipami in začetkom čez tri dni ob 18:00. Nato preveri, da ga najdeš na seznamu turnirjev, in povej
+njegov id in povezavo.
+```
+
+Agent je poklical dve orodji:
+
+1. `create_tournament` z `name`, `description`, `rules`, `maxTeams: 4` in `startDate` v obliki ISO 8601 s časovnim
+   pasom (10. 12. 2026 ob 18:00). Strežnik se je ob prvem pisalnem klicu prijavil z računom agenta, poslal
+   `POST /api/tournaments` in vrnil `id`, `name`, `startDate` in `url` novega turnirja.
+2. `search_tournaments` z iskanjem po imenu turnirja. Vrnil je natanko en turnir, ki se ujema z vneseno vsebino.
+
+Agentov odgovor (povzetek):
+
+- ID: `6b170be0ac1773b20334d093`
+- povezava: `http://localhost:3000/tournament.html?id=6b170be0ac1773b20334d093`
+- začetek: četrtek, 10. 12. 2026, ob 18:00, največ 4 ekipe, status `upcoming`
+
+Neodvisno preverjanje zapisa v bazi prek API-ja backenda:
+
+```bash
+curl -s "http://localhost:3000/api/tournaments?search=MCP%20Demo"
+```
+
+vrne en turnir z `name: "MCP Demo Cup"`, `description: "Demo turnir, ustvarjen prek MCP"`,
+`rules: "Pravila demo turnirja"`, `maxTeams: 4`, `startDate: "2026-12-10T17:00:00.000Z"` in
+`status: "upcoming"`. Pravil rezultat orodja `search_tournaments` namenoma ne vsebuje.
+
+Preizkus odobritve (privzeti način): za zahtevek z začetkom včeraj je Claude Code pred klicem prikazal
+`Create Tournament` z vsemi argumenti in vprašal za potrditev. Z izbiro "No" se klic ni izvedel.

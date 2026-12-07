@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const User = require("../models/User");
 const Team = require("../models/Team");
 const TeamInvite = require("../models/TeamInvite");
@@ -52,6 +53,12 @@ async function pridobiEkipo(req, res) {
     try {
         const {id} = req.params;
 
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                sporocilo: "Neveljaven ID ekipe.",
+            });
+        }
+
         const ekipa = await Team.findById(id);
 
         if (!ekipa) {
@@ -60,17 +67,42 @@ async function pridobiEkipo(req, res) {
             });
         }
 
-        const clani = await User.find({teamId: ekipa._id}).select(
-            "username email",
-        );
+        const najdeniClani = await User.find({teamId: ekipa._id}).select("username");
+        const clani = najdeniClani.map((clan) => ({
+            _id: clan._id,
+            username: clan.username,
+        }));
+
+        const idKapetana = ekipa.captainId ? String(ekipa.captainId) : null;
+        let kapetan = clani.find((clan) => String(clan._id) === idKapetana) || null;
+
+        if (!kapetan && idKapetana) {
+            const najdenKapetan = await User.findById(ekipa.captainId).select("username");
+
+            if (najdenKapetan) {
+                kapetan = {_id: najdenKapetan._id, username: najdenKapetan.username};
+            }
+        }
+
+        const ostali = clani
+            .filter((clan) => String(clan._id) !== idKapetana)
+            .sort((a, b) =>
+                String(a.username).localeCompare(String(b.username), undefined, {sensitivity: "base"}),
+            );
+        const urejeniClani = kapetan && clani.some((clan) => String(clan._id) === idKapetana)
+            ? [kapetan, ...ostali]
+            : ostali;
 
         return res.json({
             ekipa,
-            clani,
+            kapetan,
+            clani: urejeniClani,
         });
 
     } catch (error) {
-        return res.status(500).json({sporocilo: error.message});
+        return res.status(500).json({
+            sporocilo: "Napaka pri pridobivanju ekipe.",
+        });
     }
 }
 

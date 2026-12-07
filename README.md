@@ -122,7 +122,8 @@ Za preverjanje v brskalniku mora teči MongoDB in aplikacija (`npm run dev` v `b
 | [`.claude/skills/`](./.claude/skills/) | Skilli `dodaj-api-koncno-tocko` (nova ali spremenjena API pot) in `pisi-teste` (Jest testi). |
 | [`.claude/settings.json`](./.claude/settings.json) | Prepovedano branje in urejanje `.env`, `rm -rf` in `git push --force`; urejanje `.github/workflows/` zahteva potrditev; hook po urejanju požene ESLint. |
 | [`.claude/hooks/lint-datoteke.sh`](./.claude/hooks/lint-datoteke.sh) | Skripta hooka: ESLint na spremenjeni `.js` datoteki, napake gredo nazaj agentu. |
-| [`.mcp.json`](./.mcp.json) | Strežnik MCP `playwright` za preverjanje strani v brskalniku. Brez skrivnosti. |
+| [`.mcp.json`](./.mcp.json) | Strežnika MCP `playwright` (preverjanje strani v brskalniku) in `demaciahub` (lasten strežnik, poverilnice iz okoljskih spremenljivk). Brez skrivnosti. |
+| [`mcp-server/`](./mcp-server/) | Lasten MCP strežnik (TypeScript): orodja za branje turnirjev, ekip in igralcev ter ustvarjanje turnirja. Zagon, orodja, viri in primer: [`mcp-server/README.md`](./mcp-server/README.md). |
 | [`docs/specs/`](./docs/specs/) | Specifikacije (`spec.md`, `plan.md`, `tasks.md`) za funkcionalnosti, razvite z agentom. |
 
 ### Potek razvoja funkcionalnosti

@@ -12,6 +12,9 @@
       "js/auth.js",
       "js/create-tournament.js",
       "js/tournaments.js",
+      "js/team.js",
+      "js/user.js",
+      "js/app.js",
       "js/config.js"
     ],
     "coverageReporters": [

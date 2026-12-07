@@ -833,3 +833,61 @@ a {
         }
     }
 }
+
+/* PROFIL EKIPE IN ČLANA */
+
+.profile-title {
+    margin: 0 0 20px;
+    font-family: "Cinzel", serif;
+    font-size: 32px;
+    color: var(--gold-light);
+}
+
+.member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.member-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.member-list li:last-child {
+    border-bottom: none;
+}
+
+.member-list a,
+#user-team a {
+    color: var(--gold-light);
+}
+
+.member-list a:hover,
+#user-team a:hover {
+    text-decoration: underline;
+}
+
+.captain-badge {
+    padding: 2px 8px;
+    border: 1px solid var(--gold-light);
+    border-radius: 4px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#team-profile-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: var(--gold-light);
+}
+
+#team-profile-link:hover {
+    text-decoration: underline;
+}

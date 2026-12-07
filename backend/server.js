@@ -8,6 +8,7 @@ const povezavaBaza = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const teamRoutes = require("./routes/teamRoutes");
 const tournamentRoutes = require("./routes/tournamentRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,6 +29,7 @@ app.use(session({
 app.use("/api/auth", authRoutes);
 app.use("/api/teams", teamRoutes);
 app.use("/api/tournaments", tournamentRoutes);
+app.use("/api/users", userRoutes);
 
 app.use(express.static(path.join(__dirname, "../frontend")));
 

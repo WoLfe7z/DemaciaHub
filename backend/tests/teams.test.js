@@ -84,3 +84,80 @@ describe("ekipe", () => {
         expect(odgovor.status).toBe(403);
     });
 });
+
+describe("GET /api/teams/:id", () => {
+    const ID_EKIPE = "507f1f77bcf86cd799439022";
+    const ID_KAPETANA = "507f1f77bcf86cd799439033";
+    const ekipaMock = {_id: ID_EKIPE, name: "Demacia", captainId: ID_KAPETANA};
+    const claniMock = [
+        {_id: "507f1f77bcf86cd799439044", username: "Bor", email: "bor@x.si", password: "hash1"},
+        {_id: ID_KAPETANA, username: "Zed", email: "zed@x.si", password: "hash2"},
+        {_id: "507f1f77bcf86cd799439055", username: "ana", email: "ana@x.si", password: "hash3"},
+    ];
+
+    function nastaviClane(clani) {
+        const select = jest.fn().mockResolvedValue(clani);
+        User.find.mockReturnValue({select});
+        return select;
+    }
+
+    test("brez prijave vrne 200 z ekipo, kapetanom in clani", async () => {
+        Team.findById.mockResolvedValue(ekipaMock);
+        nastaviClane(claniMock);
+
+        const odgovor = await request(url).get(`/api/teams/${ID_EKIPE}`);
+
+        expect(odgovor.status).toBe(200);
+        expect(odgovor.body.ekipa).toEqual(ekipaMock);
+        expect(odgovor.body.kapetan).toEqual({_id: ID_KAPETANA, username: "Zed"});
+        expect(odgovor.body.clani).toHaveLength(3);
+    });
+
+    test("kapetan je prvi, ostali clani so urejeni po imenu", async () => {
+        Team.findById.mockResolvedValue(ekipaMock);
+        nastaviClane(claniMock);
+
+        const odgovor = await request(url).get(`/api/teams/${ID_EKIPE}`);
+
+        expect(odgovor.body.clani.map((clan) => clan.username)).toEqual(["Zed", "ana", "Bor"]);
+    });
+
+    test("odgovor ne vsebuje e-naslovov in gesel", async () => {
+        Team.findById.mockResolvedValue(ekipaMock);
+        const select = nastaviClane(claniMock);
+
+        const odgovor = await request(url).get(`/api/teams/${ID_EKIPE}`);
+
+        expect(select).toHaveBeenCalledWith("username");
+        for (const oseba of [odgovor.body.kapetan, ...odgovor.body.clani]) {
+            expect(oseba).not.toHaveProperty("email");
+            expect(oseba).not.toHaveProperty("password");
+        }
+    });
+
+    test("neveljaven ID vrne 400 in ne poizveduje po bazi", async () => {
+        const odgovor = await request(url).get("/api/teams/abc");
+
+        expect(odgovor.status).toBe(400);
+        expect(odgovor.body.sporocilo).toEqual(expect.any(String));
+        expect(Team.findById).not.toHaveBeenCalled();
+    });
+
+    test("neobstojeca ekipa vrne 404", async () => {
+        Team.findById.mockResolvedValue(null);
+
+        const odgovor = await request(url).get(`/api/teams/${ID_EKIPE}`);
+
+        expect(odgovor.status).toBe(404);
+        expect(odgovor.body).toEqual({sporocilo: "Ekipa ne obstaja"});
+    });
+
+    test("napaka baze vrne 500 brez internega sporocila", async () => {
+        Team.findById.mockRejectedValue(new Error("interna napaka baze"));
+
+        const odgovor = await request(url).get(`/api/teams/${ID_EKIPE}`);
+
+        expect(odgovor.status).toBe(500);
+        expect(odgovor.body).toEqual({sporocilo: "Napaka pri pridobivanju ekipe."});
+    });
+});

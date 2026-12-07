@@ -1,0 +1,26 @@
+{
+    "name": "demaciahub-mcp-server",
+    "version": "1.0.0",
+    "private": true,
+    "description": "MCP strežnik za aplikacijo DemaciaHub",
+    "type": "module",
+    "main": "dist/index.js",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "start": "node dist/index.js"
+    },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@types/node": "^22.20.7",
+        "typescript": "~6.0.3",
+        "vitest": "^5.1.2"
+    }
+}

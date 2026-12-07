@@ -46,6 +46,9 @@ async function prikaziEkipo(teamId, userId) {
 
     document.getElementById("current-team-name").textContent = ekipa.name;
 
+    document.getElementById("team-profile-link").href =
+        "team.html?id=" + encodeURIComponent(teamId);
+
     const captainId = ekipa.captainId._id || ekipa.captainId;
     const jeKapetan = String(captainId) === String(userId);
 

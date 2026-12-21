@@ -105,9 +105,62 @@ jobs:
             frontend/coverage
           retention-days: 7
 
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    services:
+      # Baza za E2E teste, vrata 27017 so dosegljiva na 127.0.0.1 (e2e/playwright.config.js)
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            e2e/package-lock.json
+
+      - name: Namestitev odvisnosti (backend)
+        run: npm ci
+        working-directory: backend
+
+      - name: Namestitev odvisnosti (E2E)
+        run: npm ci
+        working-directory: e2e
+
+      - name: Namestitev brskalnika Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: E2E testi (Playwright)
+        run: npm test
+        working-directory: e2e
+
+      # Ob padcu testa se naložijo videoposnetki, sledi in HTML poročilo
+      - name: Shranjevanje poročila in videoposnetkov neuspelih testov
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-porocilo
+          path: |
+            e2e/test-results
+            e2e/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
   deploy:
     name: deploy
-    needs: [lint, build, test]
+    needs: [lint, build, test, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

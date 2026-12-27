@@ -11,7 +11,11 @@ module.exports = defineConfig({
     workers: 1,
     forbidOnly: !!process.env.CI,
     retries: 0,
-    reporter: [["list"], ["html", {open: "never"}]],
+    reporter: [
+        ["list"],
+        ["html", {open: "never"}],
+        ["json", {outputFile: "rezultati.json"}],
+    ],
 
     use: {
         baseURL: BASE_URL,

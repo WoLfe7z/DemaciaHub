@@ -33,9 +33,10 @@ Cevovod je definiran v [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd
 | **lint** | ESLint preveri slog in kakovost kode frontenda in backenda (`eslint.config.js`). Ob napaki job pade. |
 | **build** | `npm run build` zgradi paket aplikacije (backend s produkcijskimi odvisnostmi + frontend), preveri, da se odvisnosti naložijo, in shrani `app.zip` kot artefakt `app-package`. Odvisnosti se predpomnijo (`actions/setup-node` z `cache: npm`). |
 | **test** | Jest zažene teste backenda (`backend/tests`, Supertest z mockanimi modeli) in frontenda (`frontend/tests`, jsdom). Poročilo o pokritosti se shrani kot artefakt `coverage-report`. Če test pade, pade cevovod. |
-| **deploy** | Samo ob pushu na `main` in samo če so `lint`, `build` in `test` uspešni. Prenese artefakt iz joba `build` (brez ponovne gradnje) in ga namesti na Azure App Service v okolju `production`. |
+| **e2e** | Playwright zažene 5 E2E testov v Chromiumu proti pravi aplikaciji in MongoDB (servisni kontejner `mongo:7`): prijava, ustvarjanje ekipe, povabilo soigralca, turnir z iskanjem in prijava ekipe na turnir. Ob pull requestu job objavi komentar z rezultatom. Če test pade, pade job, videoposnetki, sledi in HTML poročilo pa se shranijo kot artefakt `e2e-porocilo`, komentar na PR pa vsebuje neuspele teste in povezavo do artefakta. |
+| **deploy** | Samo ob pushu na `main` in samo če so `lint`, `build`, `test` in `e2e` uspešni. Prenese artefakt iz joba `build` (brez ponovne gradnje) in ga namesti na Azure App Service v okolju `production`. |
 
-Pravilo za zaščito veje `main` zahteva uspešne preveritve `lint`, `build` in `test`, zato pull requesta s padajočim cevovodom ni mogoče združiti.
+Pravilo za zaščito veje `main` zahteva uspešne preveritve `lint`, `build`, `test` in `e2e`, zato pull requesta s padajočim cevovodom ni mogoče združiti.
 
 ### Nastavitev namestitve
 
@@ -51,6 +52,14 @@ npm ci && npm run lint                       # lint (v korenu)
 cd backend && npm ci && npm test             # testi backenda
 cd ../frontend && npm ci && npm test        # testi frontenda
 cd .. && npm run build                       # gradnja v mapo dist/
+```
+
+E2E testi (potrebujejo MongoDB na `127.0.0.1:27017`):
+
+```bash
+cd e2e && npm ci && npx playwright install chromium
+npm test                                     # zažene strežnik na vratih 3100 in 5 testov
+npm run test:report                          # odpre HTML poročilo (videoposnetki padlih testov)
 ```
 
 ## Zagon aplikacije

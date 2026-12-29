@@ -10,9 +10,35 @@ module.exports = [
 
     {
         rules: {
-            // neuporabljene spremenljivke so opozorilo (obstojeca koda jih vsebuje);
-            // vse ostale napake (npr. no-undef) so napake in dvignejo job lint
-            "no-unused-vars": ["warn", {caughtErrors: "none"}],
+            // Potencialne napake: prazen catch/blok in nedosegljiva koda sta napaki
+            "no-empty": "error",
+            "no-unreachable": "error",
+            // Vzdrzevanje: neuporabljene spremenljivke in prevelika kompleksnost funkcij
+            "no-unused-vars": ["error", {caughtErrors: "none"}],
+            complexity: ["error", 25],
+            // Bliznjice agentov: nedokoncana implementacija ter preskoceni ali izolirani testi
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector:
+                        "ThrowStatement > NewExpression[callee.name='Error'] > Literal[value=/^(not implemented|unimplemented|todo)/i]",
+                    message: "Nedokoncana implementacija (throw new Error('Not implemented')) ni dovoljena.",
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.name=/^(test|it|describe)$/][callee.property.name=/^(skip|only|fixme)$/]",
+                    message: "Ne uporabljaj skip, only ali fixme v testih.",
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.property.name='describe'][callee.property.name=/^(skip|only|fixme)$/]",
+                    message: "Ne uporabljaj describe.skip ali describe.only v testih.",
+                },
+                {
+                    selector: "CallExpression[callee.name=/^(xit|xtest|xdescribe|fit|fdescribe)$/]",
+                    message: "Ne uporabljaj xit, xdescribe, fit ali fdescribe v testih.",
+                },
+            ],
         },
     },
 
@@ -34,7 +60,7 @@ module.exports = [
         },
         rules: {
             // funkcije na vrhnji ravni se kličejo iz HTML-ja ali drugih skript
-            "no-unused-vars": ["warn", {vars: "local", caughtErrors: "none"}],
+            "no-unused-vars": ["error", {vars: "local", caughtErrors: "none"}],
         },
     },
 

@@ -28,7 +28,7 @@ test.describe("Ekipe", () => {
 
             await expect(page.locator("#team-message")).toHaveText("Team created successfully!");
             await expect(page.locator("#current-team-name")).toHaveText(imeEkipe);
-            await expect(page.locator("#current-team-role")).toHaveText("Team Captain");
+            await expect(page.locator("#current-team-role")).toHaveText("Team Captain X");
 
             // kapetan lahko vabi igralce, ekipe pa ne more zapustiti
             await expect(page.locator("#invite-section")).toBeVisible();

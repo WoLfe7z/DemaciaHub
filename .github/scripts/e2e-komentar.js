@@ -1,3 +1,4 @@
+/* global require, module, process */
 const fs = require("fs");
 
 const OZNAKA = "<!-- e2e-porocilo -->";
@@ -5,7 +6,8 @@ const DATOTEKA = "e2e/rezultati.json";
 const NAJVEC_NAPAK = 10;
 const NAJVEC_ZNAKOV_NAPAKE = 600;
 
-// ANSI barve iz izpisa Playwrighta, eslint-disable-next-line no-control-regex
+// ANSI barve iz izpisa Playwrighta
+// eslint-disable-next-line no-control-regex
 const odstraniBarve = (besedilo) => besedilo.replace(/\u001b\[[0-9;]*m/g, "");
 
 // Rekurzivno zbere teste, ki so padli ("unexpected") ali so bili nestabilni ("flaky")

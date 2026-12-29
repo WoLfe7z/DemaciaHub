@@ -1,0 +1,13 @@
+{
+  "name": "demaciahub-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "E2E testi DemaciaHub s Playwrightom",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

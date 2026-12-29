@@ -46,4 +46,16 @@ module.exports = [
             globals: {...globals.node, ...globals.jest, ...globals.browser},
         },
     },
+
+    // E2E testi (Playwright, Node.js, CommonJS)
+    {
+        ignores: ["e2e/test-results/**", "e2e/playwright-report/**"],
+    },
+    {
+        files: ["e2e/**/*.js"],
+        languageOptions: {
+            sourceType: "commonjs",
+            globals: {...globals.node},
+        },
+    },
 ];

@@ -16,8 +16,10 @@ Navodila za agente. DemaciaHub je spletna aplikacija za organizacijo turnirjev v
 | Gradnja MCP strežnika (v `dist/`) | `npm run build` | `mcp-server/` |
 | Preverjanje tipov MCP strežnika | `npm run typecheck` | `mcp-server/` |
 | Testi MCP strežnika (Vitest) | `npm test` | `mcp-server/` |
+| Namestitev E2E testov in brskalnika | `npm ci && npx playwright install chromium` | `e2e/` |
+| E2E testi (Playwright) | `npm test` | `e2e/` |
 
-Zagon potrebuje lokalno MongoDB in datoteko `backend/.env` (`PORT`, `MONGODB_URI`, `SESSION_SECRET`). Testi baze ne potrebujejo, ker so modeli mockani.
+Zagon potrebuje lokalno MongoDB in datoteko `backend/.env` (`PORT`, `MONGODB_URI`, `SESSION_SECRET`). Testi backenda in frontenda baze ne potrebujejo, ker so modeli mockani. E2E testi potrebujejo MongoDB na `127.0.0.1:27017`: sami zaženejo strežnik na vratih 3100 z bazo `demaciahub-e2e` in ne uporabljajo `backend/.env`.
 
 ## Struktura projekta
 
@@ -36,9 +38,13 @@ mcp-server/
   src/               MCP strežnik v TypeScriptu (index.ts, server.ts, apiClient.ts, tools/, resources/)
   tests/             Vitest (pomocniki.ts)
   dist/              zgrajen strežnik (ni v repozitoriju, ustvari ga npm run build)
+e2e/
+  tests/             Playwright E2E testi (*.spec.js), vsak pokrije en uporabniški tok
+  helpers/           pomožne funkcije (podatki.js, api.js, ui.js)
 docs/                dokumentacija (glej spodaj)
 scripts/build.js     gradnja paketa v dist/
 .github/workflows/   CI/CD (ci-cd.yml)
+.github/scripts/     skripte za korake cevovoda (e2e-komentar.js)
 ```
 
 ## Obstoječa dokumentacija in kdaj jo prebrati
@@ -108,6 +114,7 @@ Lasten MCP strežnik v `mcp-server/` (TypeScript, `@modelcontextprotocol/sdk` 1.
 2. Zaženi `npm test` v `backend/` in v `frontend/`. Vsi testi morajo uspeti.
 3. Če si spremenil `mcp-server/`, tam zaženi `npm run typecheck`, `npm test` in `npm run build`. Vse mora uspeti.
 4. Za novo ali spremenjeno funkcionalnost dodaj teste.
+5. Če si spremenil uporabniški tok (prijava, ekipe, turnirji), zaženi še `npm test` v `e2e/` (potrebuje lokalno MongoDB). V E2E testih ne uporabljaj `test.skip` ali `test.only`.
 
 Če lint ali testi padejo, spremembe ne oddaj, ampak jih najprej popravi.
 

@@ -114,7 +114,8 @@ Lasten MCP strežnik v `mcp-server/` (TypeScript, `@modelcontextprotocol/sdk` 1.
 2. Zaženi `npm test` v `backend/` in v `frontend/`. Vsi testi morajo uspeti.
 3. Če si spremenil `mcp-server/`, tam zaženi `npm run typecheck`, `npm test` in `npm run build`. Vse mora uspeti.
 4. Za novo ali spremenjeno funkcionalnost dodaj teste.
-5. Če si spremenil uporabniški tok (prijava, ekipe, turnirji), zaženi še `npm test` v `e2e/` (potrebuje lokalno MongoDB). V E2E testih ne uporabljaj `test.skip` ali `test.only`.
+5. Ne uvajaj bližnjic, ki jih MegaLinter v CI zavrne: prazen `catch`, `throw new Error("Not implemented")`, `test.skip`/`test.only`, neuporabljene spremenljivke, podvajanje kode nad 3 %. Pravila so v `eslint.config.js` in `.mega-linter.yml`.
+6. Če si spremenil uporabniški tok (prijava, ekipe, turnirji), zaženi še `npm test` v `e2e/` (potrebuje lokalno MongoDB). V E2E testih ne uporabljaj `test.skip` ali `test.only`.
 
 Če lint ali testi padejo, spremembe ne oddaj, ampak jih najprej popravi.
 
@@ -123,6 +124,6 @@ Lasten MCP strežnik v `mcp-server/` (TypeScript, `@modelcontextprotocol/sdk` 1.
 - `.github/workflows/` (CI/CD cevovod),
 - `.env` in drugih `.env.*` datotek (tudi ne beri jih in ne izpisuj njihove vsebine),
 - konfiguracije namestitve (Azure, GitHub okolja, skrivnosti),
-- `eslint.config.js` (pravil ne omiljaj, da bi lint prešel),
+- `eslint.config.js`, `.mega-linter.yml`, `.jscpd.json`, `.semgrepignore` (pravil ne omiljaj in izjem ne dodajaj, da bi preverjanje prešlo),
 - `package-lock.json` (ne urejaj ročno, spremenijo se samo z npm),
 - `backend/models/` (spremembe sheme vplivajo na podatke v bazi) in obstoječih ADR-jev.

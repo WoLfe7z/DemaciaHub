@@ -34,9 +34,10 @@ Cevovod je definiran v [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd
 | **build** | `npm run build` zgradi paket aplikacije (backend s produkcijskimi odvisnostmi + frontend), preveri, da se odvisnosti naložijo, in shrani `app.zip` kot artefakt `app-package`. Odvisnosti se predpomnijo (`actions/setup-node` z `cache: npm`). |
 | **test** | Jest zažene teste backenda (`backend/tests`, Supertest z mockanimi modeli) in frontenda (`frontend/tests`, jsdom). Poročilo o pokritosti se shrani kot artefakt `coverage-report`. Če test pade, pade cevovod. |
 | **e2e** | Playwright zažene 5 E2E testov v Chromiumu proti pravi aplikaciji in MongoDB (servisni kontejner `mongo:7`): prijava, ustvarjanje ekipe, povabilo soigralca, turnir z iskanjem in prijava ekipe na turnir. Ob pull requestu job objavi komentar z rezultatom. Če test pade, pade job, videoposnetki, sledi in HTML poročilo pa se shranijo kot artefakt `e2e-porocilo`, komentar na PR pa vsebuje neuspele teste in povezavo do artefakta. |
+| **megalinter** | Samo ob pull requestu. [MegaLinter](https://megalinter.io) (`.mega-linter.yml`) preveri spremenjene datoteke: ESLint (JS), HTMLHint, Stylelint, podvajanje kode (jscpd, prag 3 %), Semgrep (varnostna pravila za Node.js/Express in OWASP Top 10, samo nove najdbe glede na `main`) in Trivy (ranljivosti odvisnosti, HIGH/CRITICAL). Rezultat se objavi kot komentar na PR, poročila so v artefaktu `megalinter-porocila`. Najdba pomeni, da job pade. |
 | **deploy** | Samo ob pushu na `main` in samo če so `lint`, `build`, `test` in `e2e` uspešni. Prenese artefakt iz joba `build` (brez ponovne gradnje) in ga namesti na Azure App Service v okolju `production`. |
 
-Pravilo za zaščito veje `main` zahteva uspešne preveritve `lint`, `build`, `test` in `e2e`, zato pull requesta s padajočim cevovodom ni mogoče združiti.
+Pravilo za zaščito veje `main` zahteva uspešne preveritve `lint`, `build`, `test`, `e2e` in `megalinter`, zato pull requesta s padajočim cevovodom ni mogoče združiti.
 
 ### Nastavitev namestitve
 
@@ -61,6 +62,19 @@ cd e2e && npm ci && npx playwright install chromium
 npm test                                     # zažene strežnik na vratih 3100 in 5 testov
 npm run test:report                          # odpre HTML poročilo (videoposnetki padlih testov)
 ```
+
+### Pravila kakovosti in varnosti (MegaLinter)
+
+| Kaj preverja | Kje je nastavljeno |
+| ------------ | ------------------ |
+| Prazen `catch`, nedosegljiva koda, neuporabljene spremenljivke, kompleksnost funkcij (meja 25) | `eslint.config.js` |
+| Bližnjice agentov: `throw new Error("Not implemented")`, `test.skip`, `test.only`, `describe.only`, `xit`, `fit` | `eslint.config.js` (`no-restricted-syntax`) |
+| Podvajanje kode nad 3 % (brez odvisnosti, `dist`, poročil in HTML) | `.jscpd.json` |
+| Napake v HTML in CSS | `.htmlhintrc`, `.stylelintrc.json` |
+| Varnost kode (Semgrep: `p/javascript`, `p/nodejs`, `p/expressjs`, `p/owasp-top-ten`), izjeme | `.mega-linter.yml`, `.semgrepignore` |
+| Ranljivosti v produkcijskih odvisnostih (Trivy, HIGH in CRITICAL; razvojne odvisnosti se ne preverjajo, ker niso v paketu) | `.mega-linter.yml` |
+
+Akcije v jobu `megalinter` so pripete na SHA commita (priporočilo Semgrepa proti napadom na dobavno verigo). ESLint pravila veljajo tudi za lokalni `npm run lint`.
 
 ## Zagon aplikacije
 

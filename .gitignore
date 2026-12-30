@@ -17,3 +17,7 @@ dist/
 coverage/
 app.zip
 .playwright-mcp/
+
+# Porocila MegaLinter
+megalinter-reports/
+mega-linter.log

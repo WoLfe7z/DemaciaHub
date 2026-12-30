@@ -178,6 +178,39 @@ jobs:
             const komentar = require('./.github/scripts/e2e-komentar.js');
             await komentar({github, context, core});
 
+  megalinter:
+    name: megalinter
+    # Samo ob pull requestu v main
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # komentar z rezultatom na pull requestu
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # celotna zgodovina, da MegaLinter ugotovi spremenjene datoteke
+          fetch-depth: 0
+
+      - name: MegaLinter (kakovost kode in varnost)
+        id: ml
+        uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Shranjevanje porocil MegaLinter
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: megalinter-porocila
+          path: |
+            megalinter-reports
+            mega-linter.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   deploy:
     name: deploy
     needs: [lint, build, test, e2e]

@@ -1,0 +1,19 @@
+{
+    "threshold": 3,
+    "minLines": 8,
+    "minTokens": 70,
+    "gitignore": true,
+    "reporters": ["console"],
+    "ignore": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/coverage/**",
+        "**/megalinter-reports/**",
+        "**/package-lock.json",
+        "e2e/test-results/**",
+        "e2e/playwright-report/**",
+        ".playwright-mcp/**",
+        "**/*.md",
+        "**/*.html"
+    ]
+}

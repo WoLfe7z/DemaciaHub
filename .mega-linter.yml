@@ -1,0 +1,48 @@
+# MegaLinter: kakovost kode in varnost. Zagon: .github/workflows/ci-cd.yml, job "megalinter".
+
+# Samo izbrani linterji (frontend: JS, HTML, CSS. backend: JS. varnost, podvajanje kode)
+ENABLE_LINTERS:
+  - JAVASCRIPT_ES
+  - HTML_HTMLHINT
+  - CSS_STYLELINT
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# Preverijo se samo spremenjene datoteke (na PR)
+VALIDATE_ALL_CODEBASE: false
+
+# Datoteke, ki jih linterji ne preverjajo (odvisnosti, rezultati gradnje, porocila)
+FILTER_REGEX_EXCLUDE: "(node_modules/|dist/|coverage/|megalinter-reports/|e2e/test-results/|e2e/playwright-report/|\\.playwright-mcp/|package-lock\\.json)"
+
+# Rezultat se objavi kot komentar na pull requestu
+GITHUB_COMMENT_REPORTER: true
+GITHUB_STATUS_REPORTER: false
+PRINT_ALPACA: false
+
+# ESLint: uporabi pravila iz eslint.config.js v korenu (prazen catch, nedokoncana implementacija, test.skip/only, neuporabljene spremenljivke, kompleksnost) in odvisnosti projekta
+JAVASCRIPT_ES_CONFIG_FILE: eslint.config.js
+JAVASCRIPT_ES_CLI_EXECUTABLE: node_modules/.bin/eslint
+JAVASCRIPT_ES_PRE_COMMANDS:
+  - command: npm ci --ignore-scripts
+    cwd: workspace
+    continue_if_failed: false
+
+# HTML in CSS: pravila v .htmlhintrc in .stylelintrc.json
+HTML_HTMLHINT_CONFIG_FILE: .htmlhintrc
+CSS_STYLELINT_CONFIG_FILE: .stylelintrc.json
+
+# Podvajanje kode: prag in izjeme so v .jscpd.json (preseganje praga = napaka)
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+
+# Varnostna pravila za Node.js/Express/JavaScript in OWASP Top 10 (samo spremenjene datoteke). Izjeme v .semgrepignore
+REPOSITORY_SEMGREP_RULESETS:
+  - p/javascript
+  - p/nodejs
+  - p/expressjs
+  - p/owasp-top-ten
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
+REPOSITORY_SEMGREP_ARGUMENTS: "--metrics=off --error"
+
+# Ranljivosti v odvisnostih (package-lock.json v backend/, frontend/, e2e/, mcp-server/ in korenu). Napaka samo za HIGH in CRITICAL ranljivosti
+REPOSITORY_TRIVY_ARGUMENTS: "--severity HIGH,CRITICAL --exit-code 1"

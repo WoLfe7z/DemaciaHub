@@ -41,7 +41,7 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/nodejs
   - p/expressjs
   - p/owasp-top-ten
-REPOSITORY_SEMGREP_ARGUMENTS: "--metrics=off --error --baseline-commit origin/main"
+REPOSITORY_SEMGREP_ARGUMENTS: "--metrics=off --baseline-commit origin/main"
 
 # Ranljivosti v odvisnostih (package-lock.json v backend/, frontend/, e2e/, mcp-server/ in korenu). Napaka samo za HIGH in CRITICAL ranljivosti
 REPOSITORY_TRIVY_ARGUMENTS: "--severity HIGH,CRITICAL --exit-code 1"

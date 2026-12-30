@@ -1,5 +1,4 @@
 const User = require("../models/User");
-const session = require("express-session");
 
 async function registracija(req, res) {
     const {username, email, password} = req.body;
@@ -17,7 +16,7 @@ async function registracija(req, res) {
         });
     }
 
-    const obsojeci = await User.findOne({
+    await User.findOne({
         $or: [{username}, {email}],
     });
 

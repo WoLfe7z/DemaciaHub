@@ -1,0 +1,15 @@
+# Izjeme za Semgrep (sintaksa kot .gitignore)
+node_modules/
+dist/
+coverage/
+megalinter-reports/
+e2e/test-results/
+e2e/playwright-report/
+.playwright-mcp/
+package-lock.json
+
+# Testi vsebujejo namerno napacne/testne podatke (gesla, skrivnosti)
+backend/tests/
+frontend/tests/
+mcp-server/tests/
+e2e/
